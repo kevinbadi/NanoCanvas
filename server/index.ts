@@ -187,7 +187,7 @@ async function registerRoutes(): Promise<Server> {
     }
   });
 
-  app.get('/objects/:objectPath(*)', isAuthenticated, async (req: any, res) => {
+  app.get(/^\/objects\/.*/, isAuthenticated, async (req: any, res) => {
     try {
       const { ObjectStorageService, ObjectNotFoundError } = await import('./objectStorage');
       const { ObjectPermission } = await import('./objectAcl');

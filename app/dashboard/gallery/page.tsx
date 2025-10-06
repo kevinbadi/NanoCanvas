@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 interface UserImage {
   id: string;
@@ -10,12 +10,24 @@ interface UserImage {
   createdAt: string;
 }
 
+interface ImageWithBlob extends UserImage {
+  blobUrl: string;
+}
+
 export default function GalleryPage() {
-  const [images, setImages] = useState<UserImage[]>([]);
+  const [images, setImages] = useState<ImageWithBlob[]>([]);
   const [loading, setLoading] = useState(true);
+  const blobUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
     fetchImages();
+    
+    return () => {
+      blobUrlsRef.current.forEach(url => {
+        window.URL.revokeObjectURL(url);
+      });
+      blobUrlsRef.current = [];
+    };
   }, []);
 
   const fetchImages = async () => {
@@ -25,8 +37,34 @@ export default function GalleryPage() {
       });
 
       if (response.ok) {
-        const data = await response.json();
-        setImages(data);
+        const data: UserImage[] = await response.json();
+        
+        blobUrlsRef.current.forEach(url => {
+          window.URL.revokeObjectURL(url);
+        });
+        blobUrlsRef.current = [];
+        
+        const imagesWithBlobs = await Promise.all(
+          data.map(async (img) => {
+            try {
+              const imgResponse = await fetch(img.objectPath, {
+                credentials: 'include',
+              });
+              
+              if (imgResponse.ok) {
+                const blob = await imgResponse.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                blobUrlsRef.current.push(blobUrl);
+                return { ...img, blobUrl };
+              }
+            } catch (error) {
+              console.error('Error loading image:', error);
+            }
+            return { ...img, blobUrl: '' };
+          })
+        );
+        
+        setImages(imagesWithBlobs);
       }
     } catch (error) {
       console.error('Error fetching images:', error);
@@ -35,11 +73,27 @@ export default function GalleryPage() {
     }
   };
 
-  const handleDownload = (objectPath: string, index: number) => {
-    const link = document.createElement('a');
-    link.href = objectPath;
-    link.download = `nano-banana-${index + 1}.png`;
-    link.click();
+  const handleDownload = async (objectPath: string, index: number) => {
+    try {
+      const response = await fetch(objectPath, {
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        console.error('Failed to download image');
+        return;
+      }
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `nano-banana-${index + 1}.png`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading image:', error);
+    }
   };
 
   if (loading) {
@@ -97,11 +151,17 @@ export default function GalleryPage() {
         {images.map((image, index) => (
           <div key={image.id} className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-lg transition-shadow">
             <div className="aspect-square bg-gray-50 relative">
-              <img
-                src={image.objectPath}
-                alt={image.originalPrompt || 'Saved image'}
-                className="w-full h-full object-cover"
-              />
+              {image.blobUrl ? (
+                <img
+                  src={image.blobUrl}
+                  alt={image.originalPrompt || 'Saved image'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
+                </div>
+              )}
             </div>
             <div className="p-4">
               {image.originalPrompt && (
