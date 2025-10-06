@@ -24,7 +24,7 @@ A Next.js image editing application powered by Google's Gemini 2.5 Flash Image (
 - **Backend**: Express.js with session management
 - **Authentication**: Replit Auth (OpenID Connect) with Passport.js
 - **Database**: PostgreSQL (Neon) with Drizzle ORM
-- **AI**: Google Gemini 2.0 Flash Experimental API (@google/generative-ai)
+- **AI**: Google Gemini 2.5 Flash Image API (@google/genai) - Text-to-image and image editing with Nano Banana
 - **Session Storage**: connect-pg-simple with PostgreSQL
 - **File Storage**: Replit App Storage (Object Storage) for edited images
 
@@ -150,6 +150,14 @@ The app is ready for Replit deployment:
 4. All environment variables are managed through Replit Secrets
 
 ## Recent Changes (Oct 6, 2025)
+### Gemini 2.5 Flash Image API Integration
+- **Updated to Latest Gemini Model**
+  - Migrated from @google/generative-ai to @google/genai package
+  - Updated model from gemini-2.0-flash-exp to gemini-2.5-flash-image (Nano Banana)
+  - Implemented proper request structure with Content objects and role field
+  - Enhanced image editing with text-to-image and image-to-image capabilities
+  - API returns base64-encoded edited images for immediate display
+
 ### Payment Tiers & Object Storage Integration
 - **Replit App Storage Integration**
   - Added Replit App Storage (Object Storage) for persistent image storage
@@ -206,7 +214,7 @@ The app is ready for Replit deployment:
 ## Previous Changes
 - Initial project setup with Next.js, TypeScript, and Tailwind CSS
 - Implemented custom authentication system (replaced with Replit Auth)
-- Integrated Google Gemini 2.5 Flash Image API for AI-powered editing
+- Integrated Google Gemini API for AI-powered editing (migrated to 2.5 Flash Image)
 
 ## Future Enhancements
 - Add image storage service for edited images (persistent gallery)
