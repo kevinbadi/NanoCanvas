@@ -47,7 +47,7 @@ async function registerRoutes(): Promise<Server> {
 
   app.post('/api/edit-image', isAuthenticated, async (req: any, res) => {
     try {
-      const { GoogleGenerativeAI } = await import('@google/generative-ai');
+      const { GoogleGenAI } = await import('@google/genai');
       const { image, prompt } = req.body;
 
       if (!image || !prompt) {
@@ -58,24 +58,44 @@ async function registerRoutes(): Promise<Server> {
         return res.status(500).json({ error: 'Gemini API key not configured' });
       }
 
-      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
       const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
-      const imageBuffer = Buffer.from(base64Data, 'base64');
+      const mimeType = image.match(/^data:(image\/\w+);base64,/)?.[1] || 'image/png';
 
-      const imagePart = {
-        inlineData: {
-          data: imageBuffer.toString('base64'),
-          mimeType: 'image/jpeg',
-        },
-      };
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash-image",
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Data,
+                },
+              },
+            ],
+          },
+        ],
+      });
 
-      const result = await model.generateContent([prompt, imagePart]);
-      const response = await result.response;
-      const text = response.text();
+      if (!response.candidates || !response.candidates[0] || !response.candidates[0].content?.parts) {
+        return res.status(500).json({ error: 'No response from AI' });
+      }
 
-      res.json({ result: text });
+      for (const part of response.candidates[0].content.parts) {
+        if (part.text) {
+          console.log(part.text);
+        } else if (part.inlineData) {
+          const imageData = part.inlineData.data;
+          const resultImage = `data:image/png;base64,${imageData}`;
+          return res.json({ result: resultImage });
+        }
+      }
+
+      res.status(500).json({ error: 'No image generated' });
     } catch (error: any) {
       console.error('Error editing image:', error);
       res.status(500).json({ error: error.message || 'Failed to edit image' });
