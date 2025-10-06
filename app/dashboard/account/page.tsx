@@ -16,7 +16,7 @@ export default async function AccountPage() {
   }
 
   return (
-    <div className="flex-1 p-6 max-w-4xl mx-auto w-full">
+    <div className="max-w-4xl mx-auto w-full">
       <h1 className="text-3xl font-bold text-gray-900 mb-8">Account Settings</h1>
 
       <div className="space-y-6">

@@ -2,7 +2,7 @@
 
 export default function GalleryPage() {
   return (
-    <div className="flex-1 p-6 max-w-7xl mx-auto w-full">
+    <div className="max-w-7xl mx-auto w-full">
       <h1 className="text-3xl font-bold text-gray-900 mb-8">Edited Images</h1>
 
       <div className="bg-white rounded-lg shadow-md p-8">

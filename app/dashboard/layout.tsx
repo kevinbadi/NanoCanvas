@@ -23,7 +23,7 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen bg-gray-50">
       <DashboardNav user={user} />
-      <main className="flex">
+      <main className="ml-64 pt-16 p-6 min-h-screen">
         {children}
       </main>
     </div>

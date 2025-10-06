@@ -54,7 +54,7 @@ export default function EditorPage() {
   };
 
   return (
-    <div className="flex-1 p-6 max-w-7xl mx-auto w-full">
+    <div className="max-w-7xl mx-auto w-full">
       <h1 className="text-3xl font-bold text-gray-900 mb-8">AI Image Editor</h1>
 
       <div className="grid md:grid-cols-2 gap-8">
