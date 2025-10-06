@@ -113,8 +113,38 @@ export default function EditorPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-              <div className="px-6 py-4 border-b border-gray-100">
+              <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 className="font-semibold text-gray-900">AI Edited Result</h2>
+                {editedImage && (
+                  <button
+                    onClick={async () => {
+                      try {
+                        const response = await fetch('/api/save-image', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({ 
+                            image: editedImage,
+                            prompt: prompt 
+                          }),
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                          alert('Image saved successfully! View it in your Gallery.');
+                        } else {
+                          alert(data.error || 'Failed to save image');
+                        }
+                      } catch (err) {
+                        alert('An error occurred while saving');
+                      }
+                    }}
+                    className="px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm rounded-lg font-medium hover:shadow-md hover:scale-105 transition-all"
+                  >
+                    Save Image?
+                  </button>
+                )}
               </div>
               <div className="flex-1 flex items-center justify-center p-6 bg-gray-50">
                 {editedImage ? (
