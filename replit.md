@@ -1,11 +1,12 @@
 # Nano Banana - AI Image Editor
 
 ## Overview
-A Next.js image editing application powered by Google's Gemini 2.5 Flash Image (Nano Banana) with user authentication and dashboard. Features a modern, Canva-inspired design with gradient backgrounds, glassmorphism effects, and polished UI elements.
+A Next.js image editing application powered by Google's Gemini 2.5 Flash Image (Nano Banana) with Replit Auth authentication and PostgreSQL database. Features a modern, Canva-inspired design with gradient backgrounds, glassmorphism effects, and polished UI elements.
 
 ## Features
 - Modern landing page with hero section featuring gradient backgrounds and smooth animations
-- User authentication (sign up/sign in) with sleek card-based design
+- **Replit Auth Integration**: OAuth authentication supporting Google, GitHub, X (Twitter), Apple, and email/password login
+- PostgreSQL database with persistent user and session storage
 - Dashboard with compact icon-based side navigation bar (80px width, Canva-style)
   - Image Editor: AI-powered image editing with natural language prompts, split-pane layout, drag-and-drop upload
   - Edited Images: Gallery of edited images with modern empty states
@@ -19,60 +20,77 @@ A Next.js image editing application powered by Google's Gemini 2.5 Flash Image (
 - **Responsive**: Mobile-first design with breakpoint optimizations
 
 ## Tech Stack
-- Next.js 15.5.4
-- React 19
-- TypeScript
-- Tailwind CSS 4.1
-- Google Gemini API (@google/generative-ai)
-- bcryptjs for password hashing
+- **Frontend**: Next.js 15.5.4, React 19, TypeScript, Tailwind CSS 4.1
+- **Backend**: Express.js with session management
+- **Authentication**: Replit Auth (OpenID Connect) with Passport.js
+- **Database**: PostgreSQL (Neon) with Drizzle ORM
+- **AI**: Google Gemini 2.0 Flash Experimental API (@google/generative-ai)
+- **Session Storage**: connect-pg-simple with PostgreSQL
+
+## Architecture
+The application uses a hybrid Express + Next.js architecture:
+- **Express Server** (port 5000): Handles authentication, API routes, and proxies to Next.js
+- **Next.js Dev Server** (port 3000): Handles frontend rendering and React components
+- **PostgreSQL Database**: Stores users and sessions with Drizzle ORM
 
 ## Project Structure
 ```
+server/
+  ├── index.ts                    # Express server with API routes and Next.js proxy
+  ├── replitAuth.ts               # Replit Auth setup with OpenID Connect
+  ├── storage.ts                  # User storage with PostgreSQL
+  └── db.ts                       # Database connection (Drizzle + Neon)
+
+shared/
+  └── schema.ts                   # Database schema (users, sessions tables)
+
 app/
   ├── page.tsx                    # Landing page with modern hero
-  ├── layout.tsx                  # Root layout
+  ├── layout.tsx                  # Root layout with QueryClientProvider
   ├── globals.css                 # Global styles with modern typography
-  ├── auth/
-  │   ├── signin/page.tsx        # Sign in page with modern card design
-  │   └── signup/page.tsx        # Sign up page with gradient accents
-  ├── dashboard/
-  │   ├── layout.tsx             # Dashboard layout with compact sidebar
-  │   ├── editor/page.tsx        # Image editor with split-pane layout
-  │   ├── gallery/page.tsx       # Edited images gallery
-  │   └── account/page.tsx       # Account settings with modern UI
-  └── api/
-      ├── auth/
-      │   ├── signin/route.ts    # Sign in API
-      │   ├── signup/route.ts    # Sign up API
-      │   └── signout/route.ts   # Sign out API
-      └── edit-image/route.ts    # Image editing API (Gemini integration)
+  └── dashboard/
+      ├── layout.tsx              # Dashboard layout with auth check
+      ├── editor/page.tsx         # Image editor with split-pane layout
+      ├── gallery/page.tsx        # Edited images gallery
+      └── account/page.tsx        # Account settings with modern UI
 
 components/
   └── DashboardNav.tsx            # Compact icon-based navigation component
 
+hooks/
+  └── useAuth.ts                  # React hook for authentication state
+
 lib/
-  ├── auth.ts                     # Authentication utilities
-  └── session.ts                  # Session management
+  └── queryClient.ts              # React Query client configuration
 ```
+
+## API Routes
+- **Authentication**:
+  - `GET /api/login` - Initiates Replit Auth login flow
+  - `GET /api/callback` - OAuth callback handler
+  - `POST /api/logout` - Logs out user and destroys session
+  - `GET /api/auth/user` - Returns current user (protected)
+
+- **Image Editing**:
+  - `POST /api/edit-image` - AI image editing endpoint (protected)
 
 ## Environment Variables
 - `GEMINI_API_KEY`: Google Gemini API key for AI image editing
 - `SESSION_SECRET`: Secret key for session management
+- `DATABASE_URL`: PostgreSQL connection string (Neon database)
+- `REPLIT_DOMAINS`: Replit deployment domain (auto-configured)
 
-## Current Limitations
-1. **In-memory storage**: User data and sessions are stored in memory and will be lost on server restart. For production use, integrate with a database.
-2. **No image persistence**: Edited images are not saved to a database or storage service.
-3. **Session management**: Sessions are cookie-based with basic security (HTTP-only, same-site).
+## Database Schema
+### Users Table
+- `id` (varchar, primary key): User ID from Replit Auth
+- `email` (varchar): User email
+- `name` (varchar): User display name
+- `profile_pic_url` (varchar, nullable): User profile picture
+- `created_at` (timestamp): Account creation timestamp
 
-## Future Enhancements
-- Add persistent storage with PostgreSQL database
-- Implement image storage service for edited images
-- Add multi-image fusion capabilities
-- Implement character consistency features
-- Add image export in multiple formats
-- Create image editing history with undo/redo
-- Responsive mobile optimization
-- Dark mode support
+### Sessions Table
+- Managed by `connect-pg-simple` for Express session storage
+- Automatically created and maintained by the session store
 
 ## Development
 Run the development server:
@@ -80,20 +98,74 @@ Run the development server:
 npm run dev
 ```
 
+This command starts both:
+1. Express server on port 5000 (public-facing)
+2. Next.js dev server on port 3000 (internal)
+
 The application will be available at http://localhost:5000
 
+## Session Management
+- Sessions are stored in PostgreSQL for persistence across server restarts
+- Session cookies are:
+  - HTTP-only (prevents XSS attacks)
+  - Secure flag enabled in production (HTTPS only)
+  - SameSite=lax (CSRF protection)
+  - 30-day expiration with automatic refresh
+
+## Production Deployment
+The app is ready for Replit deployment:
+1. PostgreSQL database is already configured
+2. Replit Auth handles OAuth without additional setup
+3. Session cookies automatically use secure flag in production
+4. All environment variables are managed through Replit Secrets
+
 ## Recent Changes (Oct 6, 2025)
+### Replit Auth Integration
+- **Migrated from custom authentication to Replit Auth**
+  - Integrated Replit Auth blueprint with OpenID Connect
+  - Supports Google, GitHub, X, Apple, and email/password login
+  - Added Express backend server to handle authentication flows
+  
+- **Database Integration**
+  - Set up PostgreSQL database with Drizzle ORM
+  - Created users and sessions tables for persistent storage
+  - Implemented connect-pg-simple for session storage
+  
+- **Architecture Update**
+  - Hybrid Express (port 5000) + Next.js (port 3000) setup
+  - Express handles auth routes and proxies to Next.js
+  - Protected API routes with isAuthenticated middleware
+  
+- **Frontend Updates**
+  - Created useAuth hook for client-side authentication state
+  - Updated dashboard to redirect unauthenticated users
+  - Removed old signup/signin pages and custom auth code
+  
+- **Security Improvements**
+  - Environment-based session cookie security (HTTP in dev, HTTPS in prod)
+  - Persistent sessions with PostgreSQL storage
+  - Proper OAuth flow with token refresh handling
+
+### Previous UI/UX Updates
 - Complete UI/UX redesign with modern Canva-inspired aesthetics
 - Updated landing page with gradient hero section and polished call-to-action
-- Modernized authentication pages with sleek card design
 - Transformed dashboard sidebar to compact 80px icon-based navigation with tooltips
 - Redesigned Image Editor with split-pane layout, drag-and-drop upload, and example prompts
 - Enhanced Gallery and Account pages with modern empty states and gradient accents
 - Updated global styles with purple/blue color palette and improved typography
-- Fixed CSS compatibility issues with Tailwind CSS v4
-- All components now feature glassmorphism effects, smooth transitions, and hover states
+- All components feature glassmorphism effects, smooth transitions, and hover states
 
 ## Previous Changes
 - Initial project setup with Next.js, TypeScript, and Tailwind CSS
-- Implemented authentication system with sign up/sign in
+- Implemented custom authentication system (replaced with Replit Auth)
 - Integrated Google Gemini 2.5 Flash Image API for AI-powered editing
+
+## Future Enhancements
+- Add image storage service for edited images (persistent gallery)
+- Add multi-image fusion capabilities
+- Implement character consistency features
+- Add image export in multiple formats
+- Create image editing history with undo/redo
+- Enhanced responsive mobile optimization
+- Dark mode support
+- Real-time collaboration features
