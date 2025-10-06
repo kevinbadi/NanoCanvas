@@ -26,6 +26,7 @@ A Next.js image editing application powered by Google's Gemini 2.5 Flash Image (
 - **Database**: PostgreSQL (Neon) with Drizzle ORM
 - **AI**: Google Gemini 2.0 Flash Experimental API (@google/generative-ai)
 - **Session Storage**: connect-pg-simple with PostgreSQL
+- **File Storage**: Replit App Storage (Object Storage) for edited images
 
 ## Architecture
 The application uses a hybrid Express + Next.js architecture:
@@ -82,15 +83,44 @@ lib/
 
 ## Database Schema
 ### Users Table
-- `id` (varchar, primary key): User ID from Replit Auth
-- `email` (varchar): User email
-- `name` (varchar): User display name
-- `profile_pic_url` (varchar, nullable): User profile picture
+- `id` (varchar, primary key, UUID): User ID from Replit Auth
+- `email` (varchar, unique): User email
+- `first_name` (varchar): User first name
+- `last_name` (varchar): User last name
+- `profile_image_url` (varchar, nullable): User profile picture
+- `plan` (varchar, default "free"): Payment plan (free, pro, unlimited)
+- `plan_expires_at` (timestamp, nullable): Plan expiration date
+- `subscription_status` (varchar, default "inactive"): Subscription status
 - `created_at` (timestamp): Account creation timestamp
+- `updated_at` (timestamp): Last update timestamp
+
+### Usage Table
+- `id` (varchar, primary key, UUID): Usage record ID
+- `user_id` (varchar, foreign key): References users.id (cascade delete)
+- `image_count` (integer, default 0): Total images generated in current period
+- `current_period_start` (timestamp): Start of current usage period
+- `current_period_end` (timestamp, nullable): End of current usage period
+- `created_at` (timestamp): Record creation timestamp
+- `updated_at` (timestamp): Last update timestamp
+- **Indexes**: user_id for fast lookups
+
+### User Images Table
+- `id` (varchar, primary key, UUID): Image record ID
+- `user_id` (varchar, foreign key): References users.id (cascade delete)
+- `object_path` (varchar): Path to image in Replit Object Storage
+- `original_prompt` (text, nullable): AI prompt used to edit the image
+- `thumbnail_path` (varchar, nullable): Path to thumbnail (optional)
+- `created_at` (timestamp): Image creation timestamp
+- **Indexes**: user_id, created_at for fast queries and sorting
 
 ### Sessions Table
 - Managed by `connect-pg-simple` for Express session storage
 - Automatically created and maintained by the session store
+
+## Payment Tiers
+- **Free Plan**: 10 image edits total (lifetime limit)
+- **Pro Plan**: $9.99/month, 100 image edits per month
+- **Unlimited Plan**: $19.99/month, unlimited image edits
 
 ## Development
 Run the development server:
@@ -120,6 +150,24 @@ The app is ready for Replit deployment:
 4. All environment variables are managed through Replit Secrets
 
 ## Recent Changes (Oct 6, 2025)
+### Payment Tiers & Object Storage Integration
+- **Replit App Storage Integration**
+  - Added Replit App Storage (Object Storage) for persistent image storage
+  - Integrated object storage blueprint for protected file uploading
+  - Images stored with ACL policies for user-specific access control
+  
+- **Database Schema Expansion**
+  - Created `usage` table to track API calls and payment plan limits per user
+  - Created `user_images` table to store edited images with object storage references
+  - Added payment plan fields to users table (plan, planExpiresAt, subscriptionStatus)
+  - All new tables use cascade delete for data integrity
+  
+- **Payment Plan System**
+  - Free Plan: 10 image edits total (lifetime limit)
+  - Pro Plan: $9.99/month, 100 image edits per month
+  - Unlimited Plan: $19.99/month, unlimited image edits
+  - Usage tracking with period-based limits for monthly plans
+
 ### Replit Auth Integration
 - **Migrated from custom authentication to Replit Auth**
   - Integrated Replit Auth blueprint with OpenID Connect
