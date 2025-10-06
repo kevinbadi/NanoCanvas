@@ -1,18 +1,16 @@
-import { getSession } from '@/lib/session';
-import { getUserById } from '@/lib/auth';
-import { redirect } from 'next/navigation';
+'use client';
 
-export default async function AccountPage() {
-  const userId = await getSession();
-  
-  if (!userId) {
-    redirect('/auth/signin');
-  }
+import { useAuth } from '@/hooks/useAuth';
 
-  const user = getUserById(userId);
-  
-  if (!user) {
-    redirect('/auth/signin');
+export default function AccountPage() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading || !user) {
+    return (
+      <div className="p-8 flex items-center justify-center">
+        <div className="animate-pulse text-gray-600">Loading...</div>
+      </div>
+    );
   }
 
   return (
@@ -29,9 +27,17 @@ export default async function AccountPage() {
           </div>
           <div className="p-6 space-y-4">
             <div className="flex items-center gap-4 pb-4 border-b border-gray-100">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
-                {user.name.charAt(0).toUpperCase()}
-              </div>
+              {user.profile_pic_url ? (
+                <img 
+                  src={user.profile_pic_url} 
+                  alt={user.name}
+                  className="w-16 h-16 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div>
                 <h3 className="font-semibold text-gray-900">{user.name}</h3>
                 <p className="text-sm text-gray-600">{user.email}</p>
@@ -55,7 +61,7 @@ export default async function AccountPage() {
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Member Since</label>
               <div className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900">
-                {new Date(user.createdAt).toLocaleDateString('en-US', { 
+                {new Date(user.created_at).toLocaleDateString('en-US', { 
                   year: 'numeric', 
                   month: 'long', 
                   day: 'numeric' 

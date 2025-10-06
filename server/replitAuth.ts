@@ -85,14 +85,22 @@ export async function setupAuth(app: Express) {
     verified(null, user);
   };
 
-  for (const domain of process.env
-    .REPLIT_DOMAINS!.split(",")) {
+  const domains = process.env.REPLIT_DOMAINS!.split(",");
+  
+  if (process.env.NODE_ENV !== 'production') {
+    domains.push('localhost', '127.0.0.1', 'localhost:5000', '127.0.0.1:5000');
+  }
+  
+  for (const domain of domains) {
+    const isLocal = domain.includes('localhost') || domain.includes('127.0.0.1');
+    const protocol = isLocal ? 'http' : 'https';
+    
     const strategy = new Strategy(
       {
         name: `replitauth:${domain}`,
         config,
         scope: "openid email profile offline_access",
-        callbackURL: `https://${domain}/api/callback`,
+        callbackURL: `${protocol}://${domain}/api/callback`,
       },
       verify,
     );
