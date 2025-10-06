@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import { createServer, type Server } from "http";
 import cors from "cors";
 import { spawn } from "child_process";
+import { createProxyMiddleware } from "http-proxy-middleware";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
@@ -9,7 +10,6 @@ const app: Express = express();
 const PORT = process.env.PORT || 5000;
 const NEXT_PORT = 3000;
 
-app.use(express.json({ limit: '50mb' }));
 app.use(cors({
   origin: true,
   credentials: true,
@@ -17,6 +17,8 @@ app.use(cors({
 
 async function registerRoutes(): Promise<Server> {
   await setupAuth(app);
+
+  app.use(express.json({ limit: '50mb' }));
 
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
@@ -66,34 +68,16 @@ async function registerRoutes(): Promise<Server> {
     }
   });
 
-  app.use(async (req, res) => {
-    try {
-      const target = `http://localhost:${NEXT_PORT}${req.url}`;
-      
-      const headers: any = { ...req.headers };
-      delete headers['host'];
-      delete headers['connection'];
-
-      const response = await fetch(target, {
-        method: req.method,
-        headers: headers,
-        body: req.method !== 'GET' && req.method !== 'HEAD' ? JSON.stringify(req.body) : undefined,
-      });
-
-      res.status(response.status);
-      response.headers.forEach((value, key) => {
-        if (key !== 'connection' && key !== 'transfer-encoding') {
-          res.setHeader(key, value);
-        }
-      });
-      
-      const body = await response.text();
-      res.send(body);
-    } catch (error) {
-      console.error('Proxy error:', error);
-      res.status(502).send('Bad Gateway');
-    }
-  });
+  app.use(
+    createProxyMiddleware({
+      target: `http://localhost:${NEXT_PORT}`,
+      changeOrigin: true,
+      ws: true,
+      onError: (err, req, res) => {
+        console.error('Proxy error:', err);
+      },
+    })
+  );
 
   const httpServer = createServer(app);
   return httpServer;
