@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User } from '@shared/schema';
+import { User } from '@/hooks/useAuth';
 
 interface DashboardNavProps {
   user: User;
@@ -46,8 +46,8 @@ export default function DashboardNav({ user }: DashboardNavProps) {
   ];
 
   const getUserInitial = () => {
-    if (user.firstName) {
-      return user.firstName.charAt(0).toUpperCase();
+    if (user.name) {
+      return user.name.charAt(0).toUpperCase();
     }
     if (user.email) {
       return user.email.charAt(0).toUpperCase();
@@ -56,16 +56,24 @@ export default function DashboardNav({ user }: DashboardNavProps) {
   };
 
   const getUserDisplayName = () => {
-    if (user.firstName && user.lastName) {
-      return `${user.firstName} ${user.lastName}`;
+    return user.name || user.email || 'User';
+  };
+
+  const getPlanDisplay = () => {
+    const plan = user.plan || 'free';
+    return plan.charAt(0).toUpperCase() + plan.slice(1);
+  };
+
+  const getPlanBadgeColor = () => {
+    const plan = user.plan || 'free';
+    switch (plan) {
+      case 'pro':
+        return 'bg-purple-100 text-purple-700';
+      case 'unlimited':
+        return 'bg-gradient-to-r from-purple-600 to-blue-600 text-white';
+      default:
+        return 'bg-gray-100 text-gray-600';
     }
-    if (user.firstName) {
-      return user.firstName;
-    }
-    if (user.email) {
-      return user.email;
-    }
-    return 'User';
   };
 
   return (
@@ -81,9 +89,9 @@ export default function DashboardNav({ user }: DashboardNavProps) {
           
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3 px-4 py-2 bg-gray-50 rounded-xl">
-              {user.profileImageUrl ? (
+              {user.profile_pic_url ? (
                 <img 
-                  src={user.profileImageUrl} 
+                  src={user.profile_pic_url} 
                   alt={getUserDisplayName()} 
                   className="w-8 h-8 rounded-full object-cover"
                 />
@@ -92,7 +100,12 @@ export default function DashboardNav({ user }: DashboardNavProps) {
                   {getUserInitial()}
                 </div>
               )}
-              <span className="text-sm font-medium text-gray-700">{getUserDisplayName()}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-700">{getUserDisplayName()}</span>
+                <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${getPlanBadgeColor()}`}>
+                  {getPlanDisplay()}
+                </span>
+              </div>
             </div>
             <button
               onClick={handleSignOut}

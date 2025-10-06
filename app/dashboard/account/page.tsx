@@ -13,6 +13,47 @@ export default function AccountPage() {
     );
   }
 
+  const getPlanDisplay = () => {
+    const plan = user.plan || 'free';
+    return plan.charAt(0).toUpperCase() + plan.slice(1);
+  };
+
+  const getPlanDescription = () => {
+    const plan = user.plan || 'free';
+    switch (plan) {
+      case 'pro':
+        return '100 image edits per month';
+      case 'unlimited':
+        return 'Unlimited image edits';
+      default:
+        return '10 image edits total';
+    }
+  };
+
+  const getPlanPrice = () => {
+    const plan = user.plan || 'free';
+    switch (plan) {
+      case 'pro':
+        return '$9.99/month';
+      case 'unlimited':
+        return '$19.99/month';
+      default:
+        return 'Free';
+    }
+  };
+
+  const getPlanBadgeColor = () => {
+    const plan = user.plan || 'free';
+    switch (plan) {
+      case 'pro':
+        return 'bg-purple-100 text-purple-700 border-purple-200';
+      case 'unlimited':
+        return 'bg-gradient-to-r from-purple-600 to-blue-600 text-white border-transparent';
+      default:
+        return 'bg-gray-100 text-gray-600 border-gray-200';
+    }
+  };
+
   return (
     <div className="p-8">
       <div className="mb-8">
@@ -68,6 +109,33 @@ export default function AccountPage() {
                 })}
               </div>
             </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 bg-gradient-to-r from-purple-50 to-blue-50 border-b border-gray-200">
+            <h2 className="font-semibold text-gray-900">Current Plan</h2>
+          </div>
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className={`px-4 py-2 rounded-xl border ${getPlanBadgeColor()} font-bold text-lg`}>
+                  {getPlanDisplay()}
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">{getPlanDescription()}</p>
+                  <p className="text-lg font-semibold text-gray-900 mt-1">{getPlanPrice()}</p>
+                </div>
+              </div>
+            </div>
+            
+            {(user.plan === 'free' || !user.plan) && (
+              <div className="mt-4 p-4 bg-purple-50 border border-purple-200 rounded-xl">
+                <p className="text-sm text-purple-900">
+                  Upgrade to <span className="font-semibold">Pro</span> or <span className="font-semibold">Unlimited</span> to generate more images and unlock premium features.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
