@@ -16,6 +16,7 @@ export default function EditorPage() {
       reader.onloadend = () => {
         setSelectedImage(reader.result as string);
         setEditedImage(null);
+        setError('');
       };
       reader.readAsDataURL(file);
     }
@@ -53,43 +54,127 @@ export default function EditorPage() {
     }
   };
 
-  return (
-    <div className="max-w-7xl mx-auto w-full">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">AI Image Editor</h1>
+  const examplePrompts = [
+    "Make the sky purple with stars",
+    "Add a vintage film filter",
+    "Remove the background",
+    "Make it look like a watercolor painting",
+    "Change to black and white",
+  ];
 
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="space-y-6">
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold mb-4">Upload Image</h2>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-            />
-            
-            {selectedImage && (
-              <div className="mt-4">
-                <img
-                  src={selectedImage}
-                  alt="Selected"
-                  className="w-full rounded-lg"
-                />
-              </div>
-            )}
+  return (
+    <div className="h-screen flex flex-col bg-gray-50">
+      <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col p-6">
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-gray-900 mb-1">AI Image Editor</h1>
+            <p className="text-gray-600 text-sm">Transform your images with natural language</p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold mb-4">Edit Instructions</h2>
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Describe what you want to change... e.g., 'Make the sky purple and add stars' or 'Remove the background' or 'Add a vintage filter'"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg h-32 resize-none"
-            />
+          <div className="flex-1 grid grid-cols-2 gap-6 min-h-0">
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+              <div className="px-6 py-4 border-b border-gray-100">
+                <h2 className="font-semibold text-gray-900">Original Image</h2>
+              </div>
+              <div className="flex-1 flex items-center justify-center p-6 bg-gray-50 relative">
+                {selectedImage ? (
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    <img
+                      src={selectedImage}
+                      alt="Original"
+                      className="max-w-full max-h-full object-contain rounded-lg shadow-md"
+                    />
+                  </div>
+                ) : (
+                  <label className="cursor-pointer flex flex-col items-center gap-4 p-12 border-2 border-dashed border-gray-300 rounded-2xl hover:border-purple-400 hover:bg-purple-50/50 transition-all">
+                    <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full flex items-center justify-center">
+                      <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-gray-900 font-semibold mb-1">Click to upload</p>
+                      <p className="text-sm text-gray-500">or drag and drop</p>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+              <div className="px-6 py-4 border-b border-gray-100">
+                <h2 className="font-semibold text-gray-900">AI Edited Result</h2>
+              </div>
+              <div className="flex-1 flex items-center justify-center p-6 bg-gray-50">
+                {editedImage ? (
+                  <div className="relative w-full h-full flex flex-col items-center justify-center gap-4">
+                    <img
+                      src={editedImage}
+                      alt="Edited"
+                      className="max-w-full max-h-full object-contain rounded-lg shadow-md"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-3 text-gray-400">
+                    {loading ? (
+                      <>
+                        <div className="w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
+                        <p className="text-sm font-medium text-gray-600">Creating magic...</p>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+                        </svg>
+                        <p className="text-sm">Your edited image will appear here</p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+              {editedImage && (
+                <div className="px-6 py-4 border-t border-gray-100">
+                  <button
+                    onClick={() => {
+                      const link = document.createElement('a');
+                      link.href = editedImage;
+                      link.download = 'nano-banana-edit.png';
+                      link.click();
+                    }}
+                    className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl font-medium hover:shadow-lg hover:scale-[1.02] transition-all"
+                  >
+                    Download Image
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="w-80 bg-white border-l border-gray-200 flex flex-col">
+          <div className="p-6 border-b border-gray-100">
+            <h3 className="font-semibold text-gray-900 mb-1">Edit Instructions</h3>
+            <p className="text-xs text-gray-500">Describe what you want to change</p>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-6">
+            <div className="mb-6">
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="E.g., Make the sky purple and add stars..."
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all outline-none resize-none h-32 text-sm"
+              />
+            </div>
 
             {error && (
-              <div className="mt-4 bg-red-50 text-red-600 p-3 rounded-lg">
+              <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
                 {error}
               </div>
             )}
@@ -97,52 +182,24 @@ export default function EditorPage() {
             <button
               onClick={handleEdit}
               disabled={loading || !selectedImage || !prompt}
-              className="w-full mt-4 bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition disabled:opacity-50"
+              className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 mb-6"
             >
-              {loading ? 'Editing...' : 'Edit with AI'}
+              {loading ? 'Editing...' : 'Generate Edit'}
             </button>
-          </div>
 
-          <div className="bg-indigo-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-indigo-900 mb-2">💡 Example Prompts</h3>
-            <ul className="text-sm text-indigo-700 space-y-1">
-              <li>• Turn this into a 16-bit video game character</li>
-              <li>• Change the background to a sunset beach</li>
-              <li>• Make it look like a watercolor painting</li>
-              <li>• Remove the person in the background</li>
-              <li>• Add a bokeh blur effect to the background</li>
-            </ul>
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Example Prompts</p>
+              {examplePrompts.map((example, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setPrompt(example)}
+                  className="w-full text-left px-4 py-2.5 bg-gray-50 hover:bg-purple-50 border border-gray-200 hover:border-purple-300 rounded-lg text-sm text-gray-700 hover:text-purple-700 transition-all"
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold mb-4">Edited Result</h2>
-          {editedImage ? (
-            <div>
-              <img
-                src={editedImage}
-                alt="Edited"
-                className="w-full rounded-lg"
-              />
-              <button
-                onClick={() => {
-                  const link = document.createElement('a');
-                  link.href = editedImage;
-                  link.download = 'edited-image.png';
-                  link.click();
-                }}
-                className="w-full mt-4 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition"
-              >
-                Download Image
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center justify-center h-64 bg-gray-100 rounded-lg">
-              <p className="text-gray-500">
-                {loading ? 'Generating edited image...' : 'Your edited image will appear here'}
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>

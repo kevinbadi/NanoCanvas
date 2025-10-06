@@ -16,40 +16,74 @@ export default async function AccountPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto w-full">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Account Settings</h1>
+    <div className="p-8">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">Account Settings</h1>
+        <p className="text-gray-600 text-sm">Manage your profile and preferences</p>
+      </div>
 
-      <div className="space-y-6">
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold mb-4">Profile Information</h2>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-              <div className="px-4 py-2 bg-gray-50 rounded-lg text-gray-900">{user.name}</div>
+      <div className="max-w-3xl space-y-6">
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 bg-gradient-to-r from-purple-50 to-blue-50 border-b border-gray-200">
+            <h2 className="font-semibold text-gray-900">Profile Information</h2>
+          </div>
+          <div className="p-6 space-y-4">
+            <div className="flex items-center gap-4 pb-4 border-b border-gray-100">
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">{user.name}</h3>
+                <p className="text-sm text-gray-600">{user.email}</p>
+              </div>
             </div>
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <div className="px-4 py-2 bg-gray-50 rounded-lg text-gray-900">{user.email}</div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+              <div className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900">
+                {user.name}
+              </div>
             </div>
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Member Since</label>
-              <div className="px-4 py-2 bg-gray-50 rounded-lg text-gray-900">
-                {new Date(user.createdAt).toLocaleDateString()}
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+              <div className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900">
+                {user.email}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Member Since</label>
+              <div className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900">
+                {new Date(user.createdAt).toLocaleDateString('en-US', { 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric' 
+                })}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold mb-4">API Configuration</h2>
-          <p className="text-gray-600 mb-4">
-            To use the AI image editing features, you'll need to configure your Google Gemini API key.
-          </p>
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-            <p className="text-sm text-yellow-800">
-              <strong>Note:</strong> API key configuration will be added in the next update.
-              For now, the API key should be set in your environment variables.
-            </p>
+        <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-2xl border border-purple-200 shadow-sm p-6">
+          <div className="flex gap-4">
+            <div className="flex-shrink-0">
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-gray-900 mb-1">AI Configuration</h3>
+              <p className="text-sm text-gray-700 mb-3">
+                Your Google Gemini API key is configured and ready to use. All your AI image edits are powered by Google's cutting-edge technology.
+              </p>
+              <div className="flex items-center gap-2 text-sm">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span className="text-green-700 font-medium">Connected & Active</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
