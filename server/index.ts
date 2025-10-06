@@ -23,7 +23,20 @@ async function registerRoutes(): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const dbUser = await storage.getUser(userId);
+      
+      if (!dbUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const user = {
+        id: dbUser.id,
+        email: dbUser.email || '',
+        name: `${dbUser.firstName || ''} ${dbUser.lastName || ''}`.trim() || 'User',
+        profile_pic_url: dbUser.profileImageUrl || null,
+        created_at: dbUser.createdAt?.toISOString() || new Date().toISOString(),
+      };
+      
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
@@ -73,9 +86,6 @@ async function registerRoutes(): Promise<Server> {
       target: `http://localhost:${NEXT_PORT}`,
       changeOrigin: true,
       ws: true,
-      onError: (err, req, res) => {
-        console.error('Proxy error:', err);
-      },
     })
   );
 

@@ -30,12 +30,12 @@ export default function AccountPage() {
               {user.profile_pic_url ? (
                 <img 
                   src={user.profile_pic_url} 
-                  alt={user.name}
+                  alt={user.name || 'User'}
                   className="w-16 h-16 rounded-full object-cover"
                 />
               ) : (
                 <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
-                  {user.name.charAt(0).toUpperCase()}
+                  {(user.name || 'U').charAt(0).toUpperCase()}
                 </div>
               )}
               <div>
