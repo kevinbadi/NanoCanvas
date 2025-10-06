@@ -1,6 +1,34 @@
-import Link from 'next/link';
+"use client";
+
+import { useAuth } from "@/hooks/useAuth";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LandingPage() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.push("/dashboard");
+    }
+  }, [isAuthenticated, isLoading, router]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
@@ -12,18 +40,12 @@ export default function LandingPage() {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <Link 
-              href="/auth/signin" 
-              className="px-5 py-2 text-gray-700 hover:text-purple-600 font-medium transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link 
-              href="/auth/signup" 
+            <a 
+              href="/api/login" 
               className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
             >
-              Get Started
-            </Link>
+              Sign In
+            </a>
           </div>
         </div>
       </nav>
@@ -50,12 +72,12 @@ export default function LandingPage() {
             </p>
 
             <div className="flex gap-4 justify-center mb-16">
-              <Link 
-                href="/auth/signup" 
+              <a 
+                href="/api/login" 
                 className="px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl text-lg font-semibold hover:shadow-2xl hover:scale-105 transition-all duration-200"
               >
                 Start Creating Free
-              </Link>
+              </a>
               <button className="px-8 py-4 bg-white text-gray-700 rounded-xl text-lg font-semibold border-2 border-gray-200 hover:border-purple-300 hover:shadow-lg transition-all duration-200">
                 Watch Demo
               </button>
@@ -83,39 +105,41 @@ export default function LandingPage() {
               </div>
               <h3 className="text-xl font-bold mb-3 text-gray-900">Lightning Fast</h3>
               <p className="text-gray-600 leading-relaxed">
-                Edit images in seconds with Google's cutting-edge Gemini AI. No waiting, just results.
+                Powered by Google's latest Gemini AI. Get results in seconds, not minutes.
               </p>
             </div>
 
             <div className="group p-8 bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100">
-              <div className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold mb-3 text-gray-900">Perfect Results</h3>
+              <h3 className="text-xl font-bold mb-3 text-gray-900">Professional Quality</h3>
               <p className="text-gray-600 leading-relaxed">
-                Maintain consistency and quality across all your edits with advanced AI technology.
+                Create stunning edits that look like they were made by a professional designer.
               </p>
             </div>
           </div>
 
-          <div className="text-center">
-            <p className="text-sm text-gray-500 mb-4">Trusted by creators worldwide</p>
-            <div className="flex justify-center items-center gap-8 opacity-50">
-              <div className="text-2xl font-bold text-gray-400">Google</div>
-              <div className="text-2xl font-bold text-gray-400">Gemini AI</div>
-              <div className="text-2xl font-bold text-gray-400">DeepMind</div>
-            </div>
+          <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-3xl p-12 text-center text-white">
+            <h2 className="text-4xl font-bold mb-4">Ready to Transform Your Images?</h2>
+            <p className="text-xl mb-8 text-purple-100">Join thousands of creators using Nano Banana</p>
+            <a 
+              href="/api/login" 
+              className="inline-block px-10 py-4 bg-white text-purple-600 rounded-xl text-lg font-semibold hover:shadow-2xl hover:scale-105 transition-all duration-200"
+            >
+              Get Started Now
+            </a>
           </div>
         </div>
       </main>
 
-      <footer className="border-t border-gray-200 bg-white/50 backdrop-blur-sm">
+      <footer className="border-t border-gray-200 bg-white">
         <div className="container mx-auto px-6 py-8">
-          <p className="text-center text-gray-600 text-sm">
-            Powered by Google's Gemini 2.5 Flash Image (Nano Banana) • Built with Next.js
-          </p>
+          <div className="text-center text-gray-600">
+            <p>© 2025 Nano Banana. Powered by Google Gemini AI.</p>
+          </div>
         </div>
       </footer>
     </div>

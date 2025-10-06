@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { User } from '@/lib/auth';
+import { usePathname } from 'next/navigation';
+import { User } from '@shared/schema';
 
 interface DashboardNavProps {
   user: User;
@@ -10,11 +10,9 @@ interface DashboardNavProps {
 
 export default function DashboardNav({ user }: DashboardNavProps) {
   const pathname = usePathname();
-  const router = useRouter();
 
   const handleSignOut = async () => {
-    await fetch('/api/auth/signout', { method: 'POST' });
-    router.push('/');
+    window.location.href = '/api/logout';
   };
 
   const navItems = [
@@ -47,6 +45,29 @@ export default function DashboardNav({ user }: DashboardNavProps) {
     },
   ];
 
+  const getUserInitial = () => {
+    if (user.firstName) {
+      return user.firstName.charAt(0).toUpperCase();
+    }
+    if (user.email) {
+      return user.email.charAt(0).toUpperCase();
+    }
+    return 'U';
+  };
+
+  const getUserDisplayName = () => {
+    if (user.firstName && user.lastName) {
+      return `${user.firstName} ${user.lastName}`;
+    }
+    if (user.firstName) {
+      return user.firstName;
+    }
+    if (user.email) {
+      return user.email;
+    }
+    return 'User';
+  };
+
   return (
     <>
       <header className="bg-white border-b border-gray-200 h-16 fixed top-0 left-0 right-0 z-20">
@@ -60,10 +81,18 @@ export default function DashboardNav({ user }: DashboardNavProps) {
           
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3 px-4 py-2 bg-gray-50 rounded-xl">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-                {user.name.charAt(0).toUpperCase()}
-              </div>
-              <span className="text-sm font-medium text-gray-700">{user.name}</span>
+              {user.profileImageUrl ? (
+                <img 
+                  src={user.profileImageUrl} 
+                  alt={getUserDisplayName()} 
+                  className="w-8 h-8 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                  {getUserInitial()}
+                </div>
+              )}
+              <span className="text-sm font-medium text-gray-700">{getUserDisplayName()}</span>
             </div>
             <button
               onClick={handleSignOut}
@@ -75,28 +104,30 @@ export default function DashboardNav({ user }: DashboardNavProps) {
         </div>
       </header>
 
-      <aside className="fixed left-0 top-16 bottom-0 w-20 bg-white border-r border-gray-200 flex flex-col items-center py-6 gap-2 z-10">
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`group relative flex flex-col items-center justify-center w-14 h-14 rounded-xl transition-all ${
-              pathname === item.href
-                ? 'bg-gradient-to-br from-purple-600 to-blue-600 text-white shadow-lg'
-                : 'text-gray-600 hover:bg-gray-100'
-            }`}
-          >
-            {item.icon}
-            <span className="text-[10px] font-medium mt-1">{item.label}</span>
-            
-            {pathname !== item.href && (
-              <span className="absolute left-full ml-2 px-3 py-1.5 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                {item.label}
-              </span>
-            )}
-          </Link>
-        ))}
-      </aside>
+      <nav className="bg-white border-r border-gray-200 w-20 fixed left-0 top-16 bottom-0 z-10">
+        <ul className="flex flex-col items-center py-6 gap-3">
+          {navItems.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className={`
+                  group relative flex items-center justify-center w-14 h-14 rounded-xl transition-all duration-200
+                  ${pathname === item.href 
+                    ? 'bg-gradient-to-br from-purple-600 to-blue-600 text-white shadow-lg shadow-purple-200' 
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-purple-600'
+                  }
+                `}
+                title={item.label}
+              >
+                {item.icon}
+                <span className="absolute left-full ml-3 px-3 py-1.5 bg-gray-900 text-white text-sm rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50">
+                  {item.label}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </>
   );
 }

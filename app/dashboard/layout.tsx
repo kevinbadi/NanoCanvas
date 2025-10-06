@@ -1,23 +1,37 @@
-import { redirect } from 'next/navigation';
-import { getSession } from '@/lib/session';
-import { getUserById } from '@/lib/auth';
-import DashboardNav from '@/components/DashboardNav';
+"use client";
 
-export default async function DashboardLayout({
+import { useAuth } from "@/hooks/useAuth";
+import DashboardNav from '@/components/DashboardNav';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const userId = await getSession();
-  
-  if (!userId) {
-    redirect('/auth/signin');
+  const { user, isLoading, isAuthenticated } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      window.location.href = "/api/login";
+    }
+  }, [isLoading, isAuthenticated]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
   }
 
-  const user = getUserById(userId);
-  
-  if (!user) {
-    redirect('/auth/signin');
+  if (!isAuthenticated || !user) {
+    return null;
   }
 
   return (
