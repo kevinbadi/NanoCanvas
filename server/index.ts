@@ -1,11 +1,13 @@
 import express, { type Express } from "express";
 import { createServer, type Server } from "http";
 import cors from "cors";
+import { spawn } from "child_process";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
 const app: Express = express();
 const PORT = process.env.PORT || 5000;
+const NEXT_PORT = 3000;
 
 app.use(express.json({ limit: '50mb' }));
 app.use(cors({
@@ -64,15 +66,58 @@ async function registerRoutes(): Promise<Server> {
     }
   });
 
+  app.use(async (req, res) => {
+    try {
+      const target = `http://localhost:${NEXT_PORT}${req.url}`;
+      
+      const headers: any = { ...req.headers };
+      delete headers['host'];
+      delete headers['connection'];
+
+      const response = await fetch(target, {
+        method: req.method,
+        headers: headers,
+        body: req.method !== 'GET' && req.method !== 'HEAD' ? JSON.stringify(req.body) : undefined,
+      });
+
+      res.status(response.status);
+      response.headers.forEach((value, key) => {
+        if (key !== 'connection' && key !== 'transfer-encoding') {
+          res.setHeader(key, value);
+        }
+      });
+      
+      const body = await response.text();
+      res.send(body);
+    } catch (error) {
+      console.error('Proxy error:', error);
+      res.status(502).send('Bad Gateway');
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
 
 async function startServer() {
+  console.log('Starting Next.js dev server...');
+  const nextProcess = spawn('npm', ['run', 'next:dev'], {
+    stdio: 'inherit',
+    shell: true,
+  });
+
+  await new Promise(resolve => setTimeout(resolve, 3000));
+
   const server = await registerRoutes();
   
   server.listen(PORT, () => {
     console.log(`Express server running on port ${PORT}`);
+    console.log(`Proxying to Next.js on port ${NEXT_PORT}`);
+  });
+
+  process.on('SIGTERM', () => {
+    nextProcess.kill();
+    process.exit(0);
   });
 }
 

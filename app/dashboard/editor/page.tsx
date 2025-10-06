@@ -35,18 +35,23 @@ export default function EditorPage() {
       const response = await fetch('/api/edit-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ image: selectedImage, prompt }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
+        if (response.status === 401) {
+          window.location.href = '/api/login';
+          return;
+        }
         setError(data.error || 'Failed to edit image');
         setLoading(false);
         return;
       }
 
-      setEditedImage(data.image);
+      setEditedImage(data.result);
     } catch (err) {
       setError('An error occurred. Please try again.');
     } finally {
