@@ -74,6 +74,9 @@ lib/
 
 - **Image Editing**:
   - `POST /api/edit-image` - AI image editing endpoint (protected)
+  - `POST /api/save-image` - Saves edited image to object storage (protected)
+  - `GET /api/user-images` - Fetches user's saved images (protected)
+  - `GET /objects/*` - Serves protected images with ACL verification (protected)
 
 ## Environment Variables
 - `GEMINI_API_KEY`: Google Gemini API key for AI image editing
@@ -158,11 +161,22 @@ The app is ready for Replit deployment:
   - Enhanced image editing with text-to-image and image-to-image capabilities
   - API returns base64-encoded edited images for immediate display
 
-### Payment Tiers & Object Storage Integration
+### Object Storage & Image Saving Implementation
 - **Replit App Storage Integration**
-  - Added Replit App Storage (Object Storage) for persistent image storage
-  - Integrated object storage blueprint for protected file uploading
-  - Images stored with ACL policies for user-specific access control
+  - Integrated Replit App Storage (Google Cloud Storage) for persistent image storage
+  - Created object storage service (server/objectStorage.ts) for file management
+  - Implemented ACL framework (server/objectAcl.ts) for access control policies
+  - Images stored with private visibility and owner-based access control
+  
+- **Image Saving & Gallery Features**
+  - Added "Save Image?" button in editor when image is successfully edited
+  - POST /api/save-image endpoint saves images to object storage with ACL metadata
+  - Images stored in user_images table with object paths and original prompts
+  - GET /api/user-images endpoint fetches user's saved images
+  - GET /objects/* route serves protected images with authentication verification
+  - Gallery page displays saved images using authenticated blob URLs
+  - Download functionality uses authenticated fetch to prevent access control issues
+  - Proper memory management with blob URL cleanup on unmount and refresh
   
 - **Database Schema Expansion**
   - Created `usage` table to track API calls and payment plan limits per user
