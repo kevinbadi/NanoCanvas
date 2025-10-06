@@ -34,6 +34,7 @@ async function registerRoutes(): Promise<Server> {
         email: dbUser.email || '',
         name: `${dbUser.firstName || ''} ${dbUser.lastName || ''}`.trim() || 'User',
         profile_pic_url: dbUser.profileImageUrl || null,
+        plan: dbUser.plan || 'free',
         created_at: dbUser.createdAt?.toISOString() || new Date().toISOString(),
       };
       
